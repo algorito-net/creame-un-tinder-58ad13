@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            border: 'hsl(var(--border))',
+            input: 'hsl(var(--input))',
+            ring: 'hsl(var(--ring))',
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' },
+            secondary: { DEFAULT: 'hsl(var(--secondary))', foreground: 'hsl(var(--secondary-foreground))' },
+            destructive: { DEFAULT: 'hsl(var(--destructive))', foreground: 'hsl(var(--destructive-foreground))' },
+            muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
+            accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
+            card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+            popover: { DEFAULT: 'hsl(var(--popover))', foreground: 'hsl(var(--popover-foreground))' },
+          },
+          borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+        }
+      }
+    }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+    <style>
+        :root { --background: 224 71% 4%; --foreground: 210 20% 98%; --card: 224 50% 8%; --card-foreground: 210 20% 98%; --popover: 224 50% 8%; --popover-foreground: 210 20% 98%; --primary: 220 70% 55%; --primary-foreground: 210 20% 98%; --secondary: 215 28% 17%; --secondary-foreground: 210 20% 98%; --muted: 215 28% 17%; --muted-foreground: 218 11% 65%; --accent: 215 28% 17%; --accent-foreground: 210 20% 98%; --destructive: 0 63% 31%; --destructive-foreground: 210 20% 98%; --border: 216 34% 17%; --input: 216 34% 17%; --ring: 220 70% 55%; --radius: 0.75rem; }
+        body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: 'Space Grotesk', system-ui, sans-serif; }
+        /* Warm cream backgrounds */
+    --background: 36 33% 97%;
+    --foreground: 20 25% 15%;
+
+    /* Card surfaces */
+    --card: 36 40% 99%;
+    --card-foreground: 20 25% 15%;
+
+    /* Popover */
+    --popover: 36 40% 99%;
+    --popover-foreground: 20 25% 15%;
+
+    /* Primary: warm orange */
+    --primary: 24 90% 55%;
+    --primary-foreground: 36 100% 99%;
+
+    /* Secondary: soft peach */
+    --secondary: 28 60% 92%;
+    --secondary-foreground: 20 30% 30%;
+
+    /* Muted: warm cream gray */
+    --muted: 32 30% 93%;
+    --muted-foreground: 20 15% 48%;
+
+    /* Accent: soft pink */
+    --accent: 340 60% 90%;
+    --accent-foreground: 340 40% 30%;
+
+    /* Destructive */
+    --destructive: 0 80% 58%;
+    --destructive-foreground: 0 0% 99%;
+
+    /* Borders & inputs */
+    --border: 30 25% 87%;
+    --input: 30 25% 87%;
+    --ring: 24 90% 55%;
+
+    /* Radius */
+    --radius: 1rem;
+
+    /* Custom pup palette */
+    --pup-orange: 24 90% 55%;
+    --pup-orange-light: 28 95% 68%;
+    --pup-orange-dark: 20 80% 42%;
+    --pup-pink: 340 75% 65%;
+    --pup-pink-light: 340 85% 80%;
+    --pup-cream: 36 60% 95%;
+    --pup-brown: 25 45% 35%;
+    --pup-brown-light: 25 35% 55%;
+    --pup-yellow: 42 95% 62%;
+    --pup-green: 142 55% 48%;
+
+    /* Like / dislike / super-like colors */
+    --like: 142 55% 48%;
+    --like-foreground: 0 0% 100%;
+    --dislike: 0 80% 58%;
+    --dislike-foreground: 0 0% 100%;
+    --superlike: 210 90% 55%;
+    --superlike-foreground: 0 0% 100%;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px hsl(24 40% 60% / 0.08), 0 1px 2px hsl(24 40% 60% / 0.06);
+    --shadow-md: 0 4px 12px hsl(24 40% 50% / 0.12), 0 2px 6px hsl(24 40% 50% / 0.08);
+    --shadow-lg: 0 10px 30px hsl(24 40% 50% / 0.16), 0 4px 12px hsl(24 40% 50% / 0.10);
+    --shadow-card: 0 8px 32px hsl(24 40% 50% / 0.14), 0 2px 8px hsl(24 40% 50% / 0.08);
+    --shadow-glow-primary: 0 0 24px hsl(24 90% 55% / 0.30);
+    --shadow-glow-pink: 0 0 24px hsl(340 75% 65% / 0.30);
+  }
+
+  .dark {
+    /* Deep warm dark backgrounds */
+    --background: 20 20% 8%;
+    --foreground: 36 30% 93%;
+
+    /* Card surfaces — slightly lighter than bg */
+    --card: 22 22% 11%;
+    --card-foreground: 36 30% 93%;
+
+    /* Popover */
+    --popover: 22 22% 11%;
+    --popover-foreground: 36 30% 93%;
+
+    /* Primary: vivid warm orange */
+    --primary: 24 90% 58%;
+    --primary-foreground: 20 20% 8%;
+
+    /* Secondary: muted warm surface */
+    --secondary: 24 18% 18%;
+    --secondary-foreground: 36 25% 80%;
+
+    /* Muted */
+    --muted: 22 15% 16%;
+    --muted-foreground: 30 12% 55%;
+
+    /* Accent: deep rose */
+    --accent: 340 50% 22%;
+    --accent-foreground: 340 80% 82%;
+
+    /* Destructive */
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 0 0% 99%;
+
+    /* Borders & inputs */
+    --border: 24 16% 20%;
+    --input: 24 16% 20%;
+    --ring: 24 90% 58%;
+
+    /* Custom pup palette — dark mode adjusted */
+    --pup-orange: 24 90% 58%;
+    --pup-orange-light: 28 90% 68%;
+    --pup-orange-dark: 20 75% 45%;
+    --pup-pink: 340 70% 62%;
+    --pup-pink-light: 340 75% 75%;
+    --pup-cream: 30 20% 20%;
+    --pup-brown: 25 35% 60%;
+    --pup-brown-light: 25 25% 70%;
+    --pup-yellow: 42 88% 60%;
+    --pup-green: 142 50% 45%;
+
+    /* Like / dislike / super-like */
+    --like: 142 50% 45%;
+    --like-foreground: 0 0% 100%;
+    --dislike: 0 65% 50%;
+    --dislike-foreground: 0 0% 100%;
+    --superlike: 210 85% 60%;
+    --superlike-foreground: 0 0% 100%;
+
+    /* Shadows — warmer dark shadows */
+    --shadow-sm: 0 1px 3px hsl(20 30% 4% / 0.30), 0 1px 2px hsl(20 30% 4% / 0.20);
+    --shadow-md: 0 4px 12px hsl(20 30% 4% / 0.40), 0 2px 6px hsl(20 30% 4% / 0.28);
+    --shadow-lg: 0 10px 30px hsl(20 30% 4% / 0.50), 0 4px 12px hsl(20 30% 4% / 0.35);
+    --shadow-card: 0 8px 32px hsl(20 30% 4% / 0.45), 0 2px 8px hsl(20 30% 4% / 0.30);
+    --shadow-glow-primary: 0 0 32px hsl(24 90% 58% / 0.35);
+    --shadow-glow-pink: 0 0 32px hsl(340 70% 62% / 0.35);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+  h2 { font-size: clamp(1.5rem, 3.5vw, 2.5rem); }
+  h3 { font-size: clamp(1.2rem, 2.5vw, 1.75rem); }
+  h4 { font-size: clamp(1rem, 2vw, 1.35rem); }
+
+  p {
+    line-height: 1.7;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.25);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 100px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.40);
+    border-radius: 100px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.65);
+  }
+}
+
+@layer components {
+  /* ── Card variants ── */
+  .card-base {
+    @apply rounded-2xl border bg-card shadow-sm hover:shadow-md transition-all duration-200;
+  }
+
+  .card-interactive {
+    @apply card-base hover:scale-[1.02] cursor-pointer active:scale-[0.99];
+  }
+
+  .card-pup {
+    border-radius: 1.5rem;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card-pup:hover {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ── Button variants ── */
+  .btn-primary {
+    @apply rounded-xl px-6 py-3 font-semibold transition-all duration-200 active:scale-95;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-sm);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-primary:hover {
+    background: hsl(var(--pup-orange-light));
+    box-shadow: var(--shadow-glow-primary);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    @apply rounded-xl px-6 py-3 font-semibold transition-all duration-200 active:scale-95;
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-ghost {
+    @apply rounded-xl px-6 py-3 font-semibold transition-all duration-200 active:scale-95;
+    background: transparent;
+    color: hsl(var(--foreground));
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-ghost:hover {
+    background: hsl(var(--muted));
+  }
+
+  /* ── Action buttons (swipe controls) ── */
+  .btn-dislike {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: hsl(var(--dislike) / 0.12);
+    color: hsl(var(--dislike));
+    border: 2px solid hsl(var(--dislike) / 0.30);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-size: 1.25rem;
+  }
+
+  .btn-dislike:hover {
+    background: hsl(var(--dislike));
+    color: hsl(var(--dislike-foreground));
+    transform: scale(1.10);
+    box-shadow: 0 0 20px hsl(var(--dislike) / 0.40);
+  }
+
+  .btn-like {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: hsl(var(--like) / 0.12);
+    color: hsl(var(--like));
+    border: 2px solid hsl(var(--like) / 0.30);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-size: 1.25rem;
+  }
+
+  .btn-like:hover {
+    background: hsl(var(--like));
+    color: hsl(var(--like-foreground));
+    transform: scale(1.10);
+    box-shadow: 0 0 20px hsl(var(--like) / 0.40);
+  }
+
+  .btn-superlike {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: hsl(var(--superlike) / 0.12);
+    color: hsl(var(--superlike));
+    border: 2px solid hsl(var(--superlike) / 0.30);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .btn-superlike:hover {
+    background: hsl(var(--superlike));
+    color: hsl(var(--superlike-foreground));
+    transform: scale(1.10);
+    box-shadow: 0 0 20px hsl(var(--superlike) / 0.40);
+  }
+
+  /* ── Input fields ── */
+  .input-base {
+    @apply rounded-xl border border-input bg-background px-4 py-2.5 text-sm transition-colors;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .input-base:focus {
+    outline: none;
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+  }
+
+  /* ── Badges ── */
+  .badge-base {
+    @apply rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .badge-primary {
+    @apply badge-base;
+    background: hsl(var(--primary) / 0.15);
+    color: hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 0.25);
+  }
+
+  .badge-pink {
+    @apply badge-base;
+    background: hsl(var(--pup-pink) / 0.15);
+    color: hsl(var(--pup-pink));
+    border: 1px solid hsl(var(--pup-pink) / 0.25);
+  }
+
+  .badge-green {
+    @apply badge-base;
+    background: hsl(var(--pup-green) / 0.15);
+    color: hsl(var(--pup-green));
+    border: 1px solid hsl(var(--pup-green) / 0.25);
+  }
+
+  /* ── Swipe card overlay labels ── */
+  .swipe-label-like {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 3px solid hsl(var(--like));
+    color: hsl(var(--like));
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: rotate(-15deg);
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .swipe-label-nope {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 3px solid hsl(var(--dislike));
+    color: hsl(var(--dislike));
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: rotate(15deg);
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ── Profile photo ring ── */
+  .avatar-ring {
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background-image: linear-gradient(hsl(var(--card)), hsl(var(--card))),
+      linear-gradient(135deg, hsl(var(--primary)), hsl(var(--pup-pink)));
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+  }
+
+  /* ── Gradient text ── */
+  .text-gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--pup-pink)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-warm {
+    background: linear-gradient(135deg, hsl(var(--pup-orange-light)), hsl(var(--pup-yellow)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Hero gradient background ── */
+  .bg-hero-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--background)) 0%,
+      hsl(var(--pup-cream)) 40%,
+      hsl(var(--accent) / 0.30) 100%
+    );
+  }
+
+  /* ── Decorative blobs ── */
+  .blob-orange {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, hsl(var(--primary) / 0.20) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  .blob-pink {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, hsl(var(--pup-pink) / 0.18) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  /* ── Match banner ── */
+  .match-banner {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--pup-pink))
+    );
+    border-radius: 1.5rem;
+    padding: 2rem;
+    color: hsl(0 0% 100%);
+    text-align: center;
+    box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+  }
+
+  /* ── Navigation ── */
+  .nav-link {
+    @apply flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .nav-link:hover {
+    background: hsl(var(--muted));
+    color: hsl(var(--foreground));
+  }
+
+  .nav-link.active {
+    background: hsl(var(--primary) / 0.12);
+    color: hsl(var(--primary));
+  }
+
+  /* ── Section divider ── */
+  .divider-warm {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--border)),
+      hsl(var(--primary) / 0.30),
+      hsl(var(--border)),
+      transparent
+    );
+    margin: 1.5rem 0;
+  }
+}
+
+@layer utilities {
+  /* ── Animations ── */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease both;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-slide-down {
+    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-wiggle {
+    animation: wiggle 0.6s ease both;
+  }
+
+  .animate-paw-pulse {
+    animation: pawPulse 2s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-heart-pop {
+    animation: heartPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* ── Delay utilities ── */
+  .delay-75  { animation-delay: 75ms; }
+  .delay-100 { animation-delay: 100ms; }
+  .delay-150 { animation-delay: 150ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-500 { animation-delay: 500ms; }
+
+  /* ── Shadow utilities using CSS vars ── */
+  .shadow-warm-sm  { box-shadow: var(--shadow-sm); }
+  .shadow-warm-md  { box-shadow: var(--shadow-md); }
+  .shadow-warm-lg  { box-shadow: var(--shadow-lg); }
+  .shadow-warm-card { box-shadow: var(--shadow-card); }
+  .shadow-glow-orange { box-shadow: var(--shadow-glow-primary); }
+  .shadow-glow-pink   { box-shadow: var(--shadow-glow-pink); }
+
+  /* ── Background utilities ── */
+  .bg-pup-cream   { background-color: hsl(var(--pup-cream)); }
+  .bg-pup-orange  { background-color: hsl(var(--pup-orange)); }
+  .bg-pup-pink    { background-color: hsl(var(--pup-pink)); }
+  .bg-pup-yellow  { background-color: hsl(var(--pup-yellow)); }
+  .bg-pup-green   { background-color: hsl(var(--pup-green)); }
+
+  /* ── Text utilities ── */
+  .text-pup-orange { color: hsl(var(--pup-orange)); }
+  .text-pup-pink   { color: hsl(var(--pup-pink)); }
+  .text-pup-brown  { color: hsl(var(--pup-brown)); }
+  .text-pup-yellow { color: hsl(var(--pup-yellow)); }
+  .text-pup-green  { color: hsl(var(--pup-green)); }
+  .text-like       { color: hsl(var(--like)); }
+  .text-dislike    { color: hsl(var(--dislike)); }
+  .text-superlike  { color: hsl(var(--superlike)); }
+
+  /* ── Border utilities ── */
+  .border-pup-orange { border-color: hsl(var(--pup-orange) / 0.40); }
+  .border-pup-pink   { border-color: hsl(var(--pup-pink) / 0.40); }
+
+  /* ── Gradient backgrounds ── */
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--pup-orange-light)));
+  }
+
+  .bg-gradient-pink {
+    background: linear-gradient(135deg, hsl(var(--pup-pink)), hsl(var(--pup-pink-light)));
+  }
+
+  .bg-gradient-warm {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary) / 0.08) 0%,
+      hsl(var(--pup-pink) / 0.08) 100%
+    );
+  }
+
+  /* ── Glass morphism ── */
+  .glass {
+    background: hsl(var(--card) / 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border) / 0.60);
+  }
+
+  /* ── Truncation ── */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ── Keyframe definitions ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bounceIn {
+  from { opacity: 0; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20%       { transform: rotate(-8deg); }
+  40%       { transform: rotate(8deg); }
+  60%       { transform: rotate(-5deg); }
+  80%       { transform: rotate(5deg); }
+}
+
+@keyframes pawPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.12); opacity: 0.75; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes heartPop {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+  60%  { transform: scale(1.25) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ── Swipe card drag animations ── */
+@keyframes swipeRight {
+  to {
+    transform: translateX(120%) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes swipeLeft {
+  to {
+    transform: translateX(-120%) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes swipeUp {
+  to {
+    transform: translateY(-120%) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.swipe-right { animation: swipeRight 0.4s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+.swipe-left  { animation: swipeLeft  0.4s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+.swipe-up    { animation: swipeUp    0.4s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+/* ── Stacked card deck effect ── */
+.deck-card-1 { transform: rotate(-2deg) translateY(4px) scale(0.96); z-index: 1; }
+.deck-card-2 { transform: rotate(1.5deg) translateY(8px) scale(0.93); z-index: 0; }
+
+/* ── Onboarding / match modal backdrop ── */
+.backdrop-blur-warm {
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  background: hsl(var(--background) / 0.65);
+}
+
+/* ── Loading spinner ── */
+.spinner-warm {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 3px solid hsl(var(--muted));
+  border-top-color: hsl(var(--primary));
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Progress bar ── */
+.progress-warm {
+  height: 6px;
+  border-radius: 100px;
+  background: hsl(var(--muted));
+  overflow: hidden;
+}
+
+.progress-warm-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--pup-pink)));
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } = React;
+
+        /* Stubs for Next.js APIs */
+        const useRouter = () => ({ push: () => {}, back: () => {}, replace: () => {}, pathname: '/' });
+        const usePathname = () => '/';
+        const useSearchParams = () => new URLSearchParams();
+        const useParams = () => ({});
+        const cn = (...classes) => classes.filter(Boolean).join(' ');
+
+        
+
+
+
+
+
+
+
+function formatAge(months) {
+  if (months < 1) return "Newborn";
+  if (months === 1) return "1 month";
+  if (months < 12) return `${months} months`;
+  const years = Math.floor(months / 12);
+  const remainingMonths = months % 12;
+  if (remainingMonths === 0) return years === 1 ? "1 year" : `${years} years`;
+  return `${years}y ${remainingMonths}m`;
+}
+
+const SIZE_LABELS: Record<string, string> = {
+  tiny: "Tiny",
+  small: "Small",
+  medium: "Medium",
+  large: "Large",
+  giant: "Giant",
+};
+
+const GENDER_EMOJI: Record<string, string> = {
+  male: "♂️",
+  female: "♀️",
+  unknown: "🐾",
+};
+
+const SWIPE_THRESHOLD = 120;
+const ROTATION_FACTOR = 0.08;
+
+function SwipeCard({
+  puppy,
+  onLike,
+  onPass,
+  onSuperlike,
+  isTop = false,
+  stackIndex = 0,
+}) {
+  const controls = useAnimation();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [exitDirection, setExitDirection] = useState<"left" | "right" | "up" | null>(null);
+  const [isExiting, setIsExiting] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const rotate = useTransform(x, [-300, 0, 300], [-25, 0, 25]);
+  const likeOpacity = useTransform(x, [20, 100], [0, 1]);
+  const passOpacity = useTransform(x, [-100, -20], [1, 0]);
+  const superlikeOpacity = useTransform(y, [-100, -20], [1, 0]);
+  const cardOpacity = useTransform(
+    x,
+    [-400, -200, 0, 200, 400],
+    [0, 1, 1, 1, 0]
+  );
+
+  const imageUrl = puppy.photo_url || `https://picsum.photos/seed/${puppy.id || puppy.name}/600/800`;
+
+  const triggerLike = useCallback(async () => {
+    if (isExiting) return;
+    setIsExiting(true);
+    setExitDirection("right");
+    await controls.start({
+      x: 600,
+      y: -50,
+      rotate: 20,
+      opacity: 0,
+      transition: { duration: 0.4, ease: "easeOut" },
+    });
+    onLike(puppy.id);
+  }, [controls, onLike, puppy.id, isExiting]);
+
+  const triggerPass = useCallback(async () => {
+    if (isExiting) return;
+    setIsExiting(true);
+    setExitDirection("left");
+    await controls.start({
+      x: -600,
+      y: -50,
+      rotate: -20,
+      opacity: 0,
+      transition: { duration: 0.4, ease: "easeOut" },
+    });
+    onPass(puppy.id);
+  }, [controls, onPass, puppy.id, isExiting]);
+
+  const triggerSuperlike = useCallback(async () => {
+    if (isExiting || !onSuperlike) return;
+    setIsExiting(true);
+    setExitDirection("up");
+    await controls.start({
+      y: -700,
+      x: 0,
+      rotate: 0,
+      opacity: 0,
+      transition: { duration: 0.4, ease: "easeOut" },
+    });
+    onSuperlike(puppy.id);
+  }, [controls, onSuperlike, puppy.id, isExiting]);
+
+  useEffect(() => {
+    if (!isTop) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === "l") triggerLike();
+      if (e.key === "ArrowLeft" || e.key === "h") triggerPass();
+      if (e.key === "ArrowUp" || e.key === "k") triggerSuperlike();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isTop, triggerLike, triggerPass, triggerSuperlike]);
+
+  const handleDragEnd = useCallback(
+    async (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      setIsDragging(false);
+      const { offset, velocity } = info;
+      const swipeX = Math.abs(offset.x) > SWIPE_THRESHOLD || Math.abs(velocity.x) > 500;
+      const swipeUp = offset.y < -SWIPE_THRESHOLD || velocity.y < -500;
+
+      if (swipeUp && Math.abs(offset.y) > Math.abs(offset.x)) {
+        await triggerSuperlike();
+      } else if (swipeX && offset.x > 0) {
+        await triggerLike();
+      } else if (swipeX && offset.x < 0) {
+        await triggerPass();
+      } else {
+        // Snap back
+        controls.start({
+          x: 0,
+          y: 0,
+          rotate: 0,
+          transition: { type: "spring", stiffness: 300, damping: 25 },
+        });
+      }
+    },
+    [controls, triggerLike, triggerPass, triggerSuperlike]
+  );
+
+  const stackOffset = stackIndex * 6;
+  const stackRotate = stackIndex % 2 === 0 ? stackIndex * 1.5 : -(stackIndex * 1.5);
+
+  return (
+    <motion.div
+      ref={cardRef}
+      className="absolute inset-0 cursor-grab active:cursor-grabbing select-none"
+      style={{
+        x,
+        y,
+        rotate: isTop ? rotate : stackRotate,
+        opacity: isTop ? cardOpacity : 1,
+        zIndex: isTop ? 10 : 10 - stackIndex,
+        top: stackOffset,
+        scale: 1 - stackIndex * 0.04,
+        originY: 0.5,
+      }}
+      animate={controls}
+      drag={isTop && !isExiting ? true : false}
+      dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+      dragElastic={0.9}
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={handleDragEnd}
+      whileDrag={{ cursor: "grabbing" }}
+      initial={isTop ? { scale: 1, opacity: 1 } : undefined}
+    >
+      {/* Card */}
+      <div
+        className={cn(
+          "relative w-full h-full rounded-3xl overflow-hidden border border-border",
+          "bg-card shadow-2xl",
+          isTop && "hover:shadow-[0_32px_64px_rgba(0,0,0,0.4)]",
+          "transition-shadow duration-300"
+        )}
+      >
+        {/* Photo */}
+        <div className="absolute inset-0">
+          <img
+            src={imageUrl}
+            alt={`${puppy.name} — ${puppy.breed}`}
+            className="w-full h-full object-cover"
+            draggable={false}
+          />
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent" />
+        </div>
+
+        {/* LIKE Stamp */}
+        {isTop && (
+          <motion.div
+            className="absolute top-10 left-8 z-20 pointer-events-none"
+            style={{ opacity: likeOpacity, rotate: -15 }}
+          >
+            <div className="border-4 border-[color:var(--color-primary)] rounded-xl px-4 py-2">
+              <span
+                className="text-3xl font-extrabold text-primary tracking-widest uppercase"
+                style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+              >
+                WOOF! 🐾
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* PASS Stamp */}
+        {isTop && (
+          <motion.div
+            className="absolute top-10 right-8 z-20 pointer-events-none"
+            style={{ opacity: passOpacity, rotate: 15 }}
+          >
+            <div className="border-4 border-destructive rounded-xl px-4 py-2">
+              <span
+                className="text-3xl font-extrabold text-destructive tracking-widest uppercase"
+                style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+              >
+                PASS 👋
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* SUPERLIKE Stamp */}
+        {isTop && onSuperlike && (
+          <motion.div
+            className="absolute top-10 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+            style={{ opacity: superlikeOpacity }}
+          >
+            <div className="border-4 border-[color:var(--color-accent,#f59e0b)] rounded-xl px-4 py-2">
+              <span
+                className="text-3xl font-extrabold tracking-widest uppercase"
+                style={{
+                  fontFamily: "var(--font-plus-jakarta-sans)",
+                  color: "var(--color-accent, #f59e0b)",
+                }}
+              >
+                SUPER ⭐
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Info Panel */}
+        <div className="absolute bottom-0 left-0 right-0 z-10 p-6 space-y-3">
+          {/* Name & Age Row */}
+          <div className="flex items-end gap-3 flex-wrap">
+            <h2
+              className="text-4xl font-bold text-foreground leading-none"
+              style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+            >
+              {puppy.name}
+            </h2>
+            <span
+              className="text-2xl font-semibold text-muted-foreground leading-none pb-0.5"
+              style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+            >
+              {formatAge(puppy.age_months)}
+            </span>
+            {puppy.gender && puppy.gender !== "unknown" && (
+              <span className="text-2xl pb-0.5">{GENDER_EMOJI[puppy.gender]}</span>
+            )}
+          </div>
+
+          {/* Breed */}
+          <p
+            className="text-lg font-medium text-muted-foreground"
+            style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+          >
+            {puppy.breed}
+          </p>
+
+          {/* Badges row */}
+          <div className="flex flex-wrap gap-2">
+            {puppy.size && (
+              <span className="rounded-full px-3 py-1 text-xs font-semibold bg-muted text-muted-foreground border border-border">
+                {SIZE_LABELS[puppy.size]}
+              </span>
+            )}
+            {puppy.is_vaccinated && (
+              <span className="rounded-full px-3 py-1 text-xs font-semibold bg-muted text-muted-foreground border border-border">
+                💉 Vaccinated
+              </span>
+            )}
+            {puppy.is_neutered && (
+              <span className="rounded-full px-3 py-1 text-xs font-semibold bg-muted text-muted-foreground border border-border">
+                ✂️ Neutered
+              </span>
+            )}
+            {puppy.location && (
+              <span className="rounded-full px-3 py-1 text-xs font-semibold bg-muted text-muted-foreground border border-border">
+                📍 {puppy.location}
+              </span>
+            )}
+          </div>
+
+          {/* Bio */}
+          {puppy.bio && (
+            <p
+              className="text-sm text-muted-foreground leading-relaxed line-clamp-2"
+              style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+            >
+              {puppy.bio}
+            </p>
+          )}
+
+          {/* Owner */}
+          {puppy.owner_name && (
+            <p
+              className="text-xs text-muted-foreground"
+              style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+            >
+              Owner: {puppy.owner_name}
+            </p>
+          )}
+
+          {/* Action Buttons — only on top card */}
+          {isTop && (
+            <div className="flex items-center justify-center gap-4 pt-2">
+              {/* Pass Button */}
+              <button
+                onClick={triggerPass}
+                disabled={isExiting}
+                aria-label="Pass"
+                className={cn(
+                  "flex h-14 w-14 items-center justify-center rounded-full",
+                  "bg-card border-2 border-border shadow-lg",
+                  "text-2xl transition-all duration-200",
+                  "hover:scale-110 hover:border-destructive hover:shadow-destructive/20 hover:shadow-xl",
+                  "active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                )}
+              >
+                ✕
+              </button>
+
+              {/* Superlike Button */}
+              {onSuperlike && (
+                <button
+                  onClick={triggerSuperlike}
+                  disabled={isExiting}
+                  aria-label="Super Like"
+                  className={cn(
+                    "flex h-12 w-12 items-center justify-center rounded-full",
+                    "bg-card border-2 border-border shadow-md",
+                    "text-xl transition-all duration-200",
+                    "hover:scale-110 hover:shadow-yellow-400/20 hover:shadow-xl",
+                    "active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                  )}
+                >
+                  ⭐
+                </button>
+              )}
+
+              {/* Like Button */}
+              <button
+                onClick={triggerLike}
+                disabled={isExiting}
+                aria-label="Like"
+                className={cn(
+                  "flex h-14 w-14 items-center justify-center rounded-full",
+                  "bg-primary border-2 border-primary shadow-lg",
+                  "text-primary-foreground text-2xl transition-all duration-200",
+                  "hover:scale-110 hover:shadow-primary/30 hover:shadow-xl",
+                  "active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                )}
+              >
+                🐾
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Drag direction hint overlay (subtle) */}
+        {isTop && isDragging && (
+          <div className="absolute inset-0 pointer-events-none z-5" />
+        )}
+      </div>
+
+      {/* Keyboard hint */}
+      {isTop && (
+        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 opacity-40">
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
+            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">←</kbd>
+            Pass
+          </span>
+          {onSuperlike && (
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">↑</kbd>
+              Super
+            </span>
+          )}
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
+            Like
+            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">→</kbd>
+          </span>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
+
+
+
+
+
+
+
+function ConfettiPiece({ index }: { index }) {
+  const colors = [
+    "bg-primary",
+    "bg-pink-400",
+    "bg-yellow-400",
+    "bg-purple-400",
+    "bg-emerald-400",
+    "bg-orange-400",
+  ];
+  const color = colors[index % colors.length];
+  const left = `${(index * 7.3) % 100}%`;
+  const delay = `${(index * 0.15) % 2}s`;
+  const duration = `${2.5 + (index % 3) * 0.5}s`;
+  const size = index % 3 === 0 ? "w-3 h-3 rounded-full" : index % 3 === 1 ? "w-2 h-4 rounded-sm" : "w-4 h-2 rounded-sm";
+
+  return (
+    <div
+      className={cn("absolute top-0 opacity-0", color, size)}
+      style={{
+        left,
+        animationName: "confettiFall",
+        animationDuration: duration,
+        animationDelay: delay,
+        animationTimingFunction: "ease-in",
+        animationIterationCount: "infinite",
+        animationFillMode: "both",
+        transform: `rotate(${index * 37}deg)`,
+      }}
+    />
+  );
+}
+
+function PuppyAvatar({
+  puppy,
+  side,
+}: {
+  puppy: Puppy;
+  side: "left" | "right";
+}) {
+  const seed = puppy.photo_url
+    ? null
+    : `puppy-${puppy.id || puppy.name}`;
+
+  const imageUrl =
+    puppy.photo_url ||
+    `https://picsum.photos/seed/${seed}/400/400`;
+
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col items-center gap-3",
+        "animate-in fade-in zoom-in-75 duration-700",
+        side === "left" ? "slide-in-from-left-8" : "slide-in-from-right-8"
+      )}
+      style={{ animationDelay: side === "left" ? "0.3s" : "0.5s", animationFillMode: "both" }}
+    >
+      {/* Glowing ring */}
+      <div className="relative">
+        <div
+          className={cn(
+            "absolute inset-0 rounded-full blur-md opacity-60",
+            side === "left" ? "bg-primary" : "bg-pink-500"
+          )}
+          style={{ transform: "scale(1.15)" }}
+        />
+        <div
+          className={cn(
+            "relative w-32 h-32 md:w-40 md:h-40 rounded-full",
+            "border-4 border-background overflow-hidden",
+            "shadow-2xl",
+            "ring-4",
+            side === "left" ? "ring-primary/60" : "ring-pink-500/60"
+          )}
+        >
+          <img
+            src={imageUrl}
+            alt={`${puppy.name} the ${puppy.breed}`}
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        {/* Heart badge */}
+        <div
+          className={cn(
+            "absolute -bottom-2 -right-2 w-8 h-8 rounded-full",
+            "bg-card border-2 border-border",
+            "flex items-center justify-center",
+            "shadow-lg text-base"
+          )}
+        >
+          {side === "left" ? "🐶" : "❤️"}
+        </div>
+      </div>
+
+      {/* Name */}
+      <p
+        className="text-foreground font-bold text-lg md:text-xl tracking-tight"
+        style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+      >
+        {puppy.name}
+      </p>
+      <p className="text-muted-foreground text-sm -mt-2">{puppy.breed}</p>
+    </div>
+  );
+}
+
+function MatchModal({
+  isOpen,
+  currentPuppy,
+  matchedPuppy,
+  onKeepSwiping,
+  onViewMatches,
+}) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  // Close on overlay click
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === overlayRef.current) {
+      onKeepSwiping();
+    }
+  };
+
+  if (!isOpen || !currentPuppy || !matchedPuppy) return null;
+
+  return (
+    <>
+      {/* Inject keyframes via style tag */}
+      <style>{`
+        @keyframes confettiFall {
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes matchTextPulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.05); }
+        }
+        @keyframes heartBeat {
+          0%, 100% { transform: scale(1); }
+          14% { transform: scale(1.3); }
+          28% { transform: scale(1); }
+          42% { transform: scale(1.3); }
+          70% { transform: scale(1); }
+        }
+        @keyframes sparkle {
+          0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+          50% { opacity: 1; transform: scale(1) rotate(180deg); }
+        }
+      `}</style>
+
+      {/* Backdrop */}
+      <div
+        ref={overlayRef}
+        onClick={handleOverlayClick}
+        className={cn(
+          "fixed inset-0 z-50 flex items-center justify-center p-4",
+          "bg-background/80 backdrop-blur-xl",
+          "animate-in fade-in duration-300"
+        )}
+      >
+        {/* Confetti layer */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {Array.from({ length: 24 }, (_, i) => (
+            <ConfettiPiece key={i} index={i} />
+          ))}
+        </div>
+
+        {/* Sparkle decorations */}
+        {["top-16 left-16", "top-24 right-20", "bottom-32 left-24", "bottom-20 right-16"].map(
+          (pos, i) => (
+            <div
+              key={i}
+              className={`absolute ${pos} text-2xl pointer-events-none`}
+              style={{
+                animationName: "sparkle",
+                animationDuration: `${1.5 + i * 0.4}s`,
+                animationDelay: `${i * 0.3}s`,
+                animationIterationCount: "infinite",
+                animationTimingFunction: "ease-in-out",
+              }}
+            >
+              ✨
+            </div>
+          )
+        )}
+
+        {/* Modal card */}
+        <div
+          className={cn(
+            "relative w-full max-w-lg",
+            "bg-card border border-border rounded-3xl",
+            "shadow-2xl overflow-hidden",
+            "animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-500"
+          )}
+        >
+          {/* Top gradient banner */}
+          <div
+            className="h-2 w-full"
+            style={{
+              background:
+                "linear-gradient(90deg, var(--color-primary), #ec4899, #f97316, var(--color-primary))",
+              backgroundSize: "200% 100%",
+              animation: "gradientShift 3s linear infinite",
+            }}
+          />
+
+          {/* Content */}
+          <div className="px-6 pt-8 pb-10 flex flex-col items-center gap-8">
+            {/* Header text */}
+            <div className="text-center space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
+              <div
+                className="text-5xl"
+                style={{
+                  animationName: "heartBeat",
+                  animationDuration: "1.5s",
+                  animationIterationCount: "infinite",
+                  display: "inline-block",
+                }}
+              >
+                🐾
+              </div>
+              <h1
+                className="text-4xl md:text-5xl font-extrabold text-primary leading-tight"
+                style={{
+                  fontFamily: "var(--font-plus-jakarta-sans)",
+                  animationName: "matchTextPulse",
+                  animationDuration: "2s",
+                  animationIterationCount: "infinite",
+                  animationTimingFunction: "ease-in-out",
+                  display: "block",
+                  textShadow: "0 0 40px color-mix(in srgb, var(--color-primary) 40%, transparent)",
+                }}
+              >
+                It&apos;s a Match!
+              </h1>
+              <p
+                className="text-muted-foreground text-base md:text-lg"
+                style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+              >
+                <span className="text-foreground font-semibold">{currentPuppy.name}</span>
+                {" and "}
+                <span className="text-foreground font-semibold">{matchedPuppy.name}</span>
+                {" want to play! 🎉"}
+              </p>
+            </div>
+
+            {/* Puppy avatars */}
+            <div className="flex items-center justify-center gap-4 md:gap-8 w-full">
+              <PuppyAvatar puppy={currentPuppy} side="left" />
+
+              {/* Center heart */}
+              <div
+                className="flex flex-col items-center gap-1"
+                style={{
+                  animationName: "heartBeat",
+                  animationDuration: "1.2s",
+                  animationIterationCount: "infinite",
+                }}
+              >
+                <span className="text-4xl md:text-5xl drop-shadow-lg">❤️</span>
+                <div className="flex gap-0.5">
+                  <span className="text-xs">🐾</span>
+                  <span className="text-xs">🐾</span>
+                </div>
+              </div>
+
+              <PuppyAvatar puppy={matchedPuppy} side="right" />
+            </div>
+
+            {/* Fun fact badge */}
+            <div
+              className={cn(
+                "flex items-center gap-2 px-4 py-2.5",
+                "bg-muted border border-border rounded-2xl",
+                "animate-in fade-in slide-in-from-bottom-4 duration-700"
+              )}
+              style={{ animationDelay: "0.8s", animationFillMode: "both" }}
+            >
+              <span className="text-lg">🦴</span>
+              <p className="text-sm text-muted-foreground" style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}>
+                Start planning your puppy playdate!
+              </p>
+            </div>
+
+            {/* Action buttons */}
+            <div
+              className="flex flex-col sm:flex-row gap-3 w-full animate-in fade-in slide-in-from-bottom-4 duration-700"
+              style={{ animationDelay: "1s", animationFillMode: "both" }}
+            >
+              <button
+                onClick={onViewMatches}
+                className={cn(
+                  "flex-1 flex items-center justify-center gap-2",
+                  "bg-primary text-primary-foreground",
+                  "rounded-xl px-6 py-3.5 font-bold text-base",
+                  "hover:opacity-90 active:scale-95 transition-all duration-200",
+                  "shadow-lg shadow-primary/30",
+                  "hover:shadow-xl hover:shadow-primary/40"
+                )}
+                style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+              >
+                <span className="text-lg">💬</span>
+                View Matches
+              </button>
+
+              <button
+                onClick={onKeepSwiping}
+                className={cn(
+                  "flex-1 flex items-center justify-center gap-2",
+                  "bg-muted text-foreground border border-border",
+                  "rounded-xl px-6 py-3.5 font-bold text-base",
+                  "hover:bg-card active:scale-95 transition-all duration-200",
+                  "hover:shadow-md"
+                )}
+                style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+              >
+                <span className="text-lg">🐶</span>
+                Keep Swiping
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom gradient bar */}
+          <div
+            className="h-1 w-full opacity-50"
+            style={{
+              background:
+                "linear-gradient(90deg, #ec4899, var(--color-primary), #f97316)",
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Extra gradient keyframe */}
+      <style>{`
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          100% { background-position: 200% 50%; }
+        }
+      `}</style>
+    </>
+  );
+}
+
+
+
+
+
+
+
+function NavBar() {
+  const pathname = usePathname();
+  const [isDark, setIsDark] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+  }, [isDark]);
+
+  const navLinks = [
+    { href: "/swipe", label: "Discover", icon: PawPrint },
+    { href: "/matches", label: "Matches", icon: Heart },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/80 backdrop-blur-md">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 group"
+            aria-label="PawMatch home"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-sm group-hover:scale-110 active:scale-95 transition-transform duration-200">
+              <PawPrint className="w-5 h-5 text-primary-foreground" strokeWidth={2.5} />
+            </div>
+            <span
+              className="text-xl font-bold tracking-tight text-foreground"
+              style={{ fontFamily: "var(--font-plus-jakarta-sans)" }}
+            >
+              Paw<span className="text-primary">Match</span>
+            </span>
+          </a>
+
+          {/* Desktop Nav Links */}
+          <div className="hidden md:flex items-center gap-1">
+            {navLinks.map(({ href, label, icon: Icon }) => {
+              const isActive = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200",
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "w-4 h-4",
+                      isActive ? "text-primary-foreground" : "text-muted-foreground"
+                    )}
+                    strokeWidth={isActive ? 2.5 : 2}
+                  />
+                  {label}
+                  {label === "Matches" && (
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-xs font-semibold transition-colors",
+                        isActive
+                          ? "bg-primary-foreground/20 text-primary-foreground"
+                          : "bg-primary/15 text-primary"
+                      )}
+                    >
+                      New
+                    </span>
+                  )}
+                </a>
+              );
+            })}
+          </div>
+
+          {/* Right Actions */}
+          <div className="flex items-center gap-2">
+            {/* Dark Mode Toggle */}
+            <button
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className="flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors duration-200 active:scale-95"
+            >
+              {isDark ? (
+                <Sun className="w-4 h-4" strokeWidth={2} />
+              ) : (
+                <Moon className="w-4 h-4" strokeWidth={2} />
+              )}
+            </button>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors duration-200 active:scale-95"
+            >
+              {mobileOpen ? (
+                <X className="w-4 h-4" strokeWidth={2} />
+              ) : (
+                <Menu className="w-4 h-4" strokeWidth={2} />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown */}
+        <div
+          className={cn(
+            "md:hidden overflow-hidden transition-all duration-300 ease-in-out",
+            mobileOpen ? "max-h-48 pb-4 opacity-100" : "max-h-0 opacity-0"
+          )}
+        >
+          <div className="flex flex-col gap-1 pt-2">
+            {navLinks.map(({ href, label, icon: Icon }) => {
+              const isActive = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors duration-200",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "w-4 h-4",
+                      isActive ? "text-primary-foreground" : "text-muted-foreground"
+                    )}
+                    strokeWidth={isActive ? 2.5 : 2}
+                  />
+                  {label}
+                  {label === "Matches" && (
+                    <span
+                      className={cn(
+                        "ml-auto rounded-full px-2 py-0.5 text-xs font-semibold",
+                        isActive
+                          ? "bg-primary-foreground/20 text-primary-foreground"
+                          : "bg-primary/15 text-primary"
+                      )}
+                    >
+                      New
+                    </span>
+                  )}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+
+
+
+
+
+const DEMO_PUPPIES: Puppy[] = [
+  {
+    id: "1",
+    name: "Mochi",
+    breed: "Shiba Inu",
+    age_months: 6,
+    gender: "male",
+    size: "small",
+    bio: "Doge vibes only 🍩 I love zoomies in the park and stealing socks from my humans.",
+    photo_url: "https://picsum.photos/seed/shiba-puppy/600/800",
+    owner_name: "Carlos M.",
+    location: "Madrid, Spain",
+    is_vaccinated: true,
+    is_neutered: false,
+  },
+  {
+    id: "2",
+    name: "Luna",
+    breed: "Golden Retriever",
+    age_months: 4,
+    gender: "female",
+    size: "medium",
+    bio: "Sunshine in dog form ☀️ Will cuddle for treats. Expert ball fetcher and puddle finder.",
+    photo_url: "https://picsum.photos/seed/golden-puppy/600/800",
+    owner_name: "María G.",
+    location: "Barcelona, Spain",
+    is_vaccinated: true,
+    is_neutered: true,
+  },
+  {
+    id: "3",
+    name: "Churro",
+    breed: "French Bulldog",
+    age_months: 8,
+    gender: "male",
+    size: "small",
+    bio: "Professional napper 😴 Amateur zoomie artist. Will snore loudly and look adorable doing it.",
+    photo_url: "https://picsum.photos/seed/frenchbull-puppy/600/800",
+    owner_name: "Ana R.",
+    location: "Sevilla, Spain",
+    is_vaccinated: true,
+    is_neutered: false,
+  },
+  {
+    id: "4",
+    name: "Nala",
+    breed: "Labrador Mix",
+    age_months: 5,
+    gender: "female",
+    size: "medium",
+    bio: "Rescue queen 👑 Loves everyone she meets. Best playdate partner — 10/10 recommended.",
+    photo_url: "https://picsum.photos/seed/labrador-puppy/600/800",
+    owner_name: "Diego F.",
+    location: "Valencia, Spain",
+    is_vaccinated: true,
+    is_neutered: true,
+  },
+  {
+    id: "5",
+    name: "Peanut",
+    breed: "Beagle",
+    age_months: 7,
+    gender: "male",
+    size: "small",
+    bio: "Nose-first into every adventure 🌿 Certified howl enthusiast and professional beggar.",
+    photo_url: "https://picsum.photos/seed/beagle-puppy/600/800",
+    owner_name: "Sofia L.",
+    location: "Bilbao, Spain",
+    is_vaccinated: false,
+    is_neutered: false,
+  },
+  {
+    id: "6",
+    name: "Coco",
+    breed: "Pomeranian",
+    age_months: 3,
+    gender: "female",
+    size: "tiny",
+    bio: "Tiny floof with maximum energy ⚡ Thinks she is a Great Dane. Will boss around any dog twice her size.",
+    photo_url: "https://picsum.photos/seed/pomeranian-puppy/600/800",
+    owner_name: "Elena V.",
+    location: "Málaga, Spain",
+    is_vaccinated: true,
+    is_neutered: false,
+  },
+];
+
+const SIZE_LABELS: Record<string, string> = {
+  tiny: "Tiny",
+  small: "Small",
+  medium: "Medium",
+  large: "Large",
+  giant: "Giant",
+};
+
+const GENDER_EMOJI: Record<string, string> = {
+  male: "♂️",
+  female: "♀️",
+  unknown: "🐾",
+};
+
+function formatAge(months) {
+  if (months < 12) return `${months}mo`;
+  const years = Math.floor(months / 12);
+  const rem = months % 12;
+  return rem > 0 ? `${years}y ${rem}mo` : `${years}y`;
+}
+
+type SwipeDir = "left" | "right" | "up" | null;
+
+
+
+function SwipeCard({ puppy, isTop, onSwipe, stackIndex }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [swipeHint, setSwipeHint] = useState<SwipeDir>(null);
+  const startPos = useRef({ x: 0, y: 0 });
+
+  const rotation = offset.x * 0.08;
+  const opacity = isTop ? 1 : 1 - stackIndex * 0.08;
+  const scale = 1 - stackIndex * 0.04;
+  const translateY = stackIndex * 12;
+
+  function onPointerDown(e: React.PointerEvent) {
+    if (!isTop) return;
+    setDragging(true);
+    startPos.current = { x: e.clientX, y: e.clientY };
+    cardRef.current?.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e: React.PointerEvent) {
+    if (!dragging || !isTop) return;
+    const dx = e.clientX - startPos.current.x;
+    const dy = e.clientY - startPos.current.y;
+    setOffset({ x: dx, y: dy });
+
+    if (Math.abs(dx) > 40) {
+      setSwipeHint(dx > 0 ? "right" : "left");
+    } else if (dy < -60) {
+      setSwipeHint("up");
+    } else {
+      setSwipeHint(null);
+    }
+  }
+
+  function onPointerUp() {
+    if (!dragging || !isTop) return;
+    setDragging(false);
+
+    const { x, y } = offset;
+    if (x > 100) {
+      onSwipe("right");
+    } else if (x < -100) {
+      onSwipe("left");
+    } else if (y < -120) {
+      onSwipe("up");
+    } else {
+      setOffset({ x: 0, y: 0 });
+      setSwipeHint(null);
+    }
+  }
+
+  const photoSeed = puppy.photo_url ?? `puppy-${puppy.id}`;
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      style={{
+        transform: isTop
+          ? `translate(${offset.x}px, ${offset.y}px) rotate(${rotation}deg)`
+          : `scale(${scale}) translateY(${translateY}px)`,
+        opacity,
+        cursor: isTop ? (dragging ? "grabbing" : "grab") : "default",
+        zIndex: 10 - stackIndex,
+        transition: dragging ? "none" : "transform 0.35s ease, opacity 0.35s ease",
+        touchAction: "none",
+        userSelect: "none",
+      }}
+      className="absolute inset-0 rounded-3xl border border-border bg-card shadow-2xl overflow-hidden"
+    >
+      {/* Photo */}
+      <div className="relative h-full w-full">
+        <img
+          src={`https://picsum.photos/seed/${encodeURIComponent(photoSeed)}/600/800`}
+          alt={`${puppy.name} the ${puppy.breed}`}
+          className="h-full w-full object-cover pointer-events-none"
+          draggable={false}
+        />
+
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+        {/* Swipe hint overlays */}
+        {swipeHint === "right" && (
+          <div className="absolute top-8 left-8 rotate-[-20deg] rounded-2xl border-4 border-green-400 px-5 py-2 animate-in fade-in duration-150">
+            <span className="text-3xl font-extrabold text-green-400 tracking-widest">LIKE</span>
+          </div>
+        )}
+        {swipeHint === "left" && (
+          <div className="absolute top-8 right-8 rotate-[20deg] rounded-2xl border-4 border-red-400 px-5 py-2 animate-in fade-in duration-150">
+            <span className="text-3xl font-extrabold text-red-400 tracking-widest">NOPE</span>
+          </div>
+        )}
+        {swipeHint === "up" && (
+          <div className="absolute top-8 left-1/2 -translate-x-1/2 rounded-2xl border-4 border-yellow-400 px-5 py-2 animate-in fade-in duration-150">
+            <span className="text-3xl font-extrabold text-yellow-400 tracking-widest">SUPER ⭐</span>
+          </div>
+        )}
+
+        {/* Info panel */}
+        <div className="absolute bottom-0 left-0 right-0 p-6 space-y-2">
+          {/* Name + Age */}
+          <div className="flex items-end gap-3">
+            <h2 className="text-4xl font-bold text-white leading-none">{puppy.name}</h2>
+            <span className="text-2xl font-semibold text-white/80 pb-0.5">{formatAge(puppy.age_months)}</span>
+            <span className="text-xl pb-0.5">{GENDER_EMOJI[puppy.gender] ?? "🐾"}</span>
+          </div>
+
+          {/* Breed + location */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-primary/90 text-primary-foreground px-3 py-1 text-xs font-semibold">
+              {puppy.breed}
+            </span>
+            <span className="rounded-full bg-white/20 text-white px-3 py-1 text-xs font-medium backdrop-blur-sm">
+              {SIZE_LABELS[puppy.size] ?? puppy.size}
+            </span>
+            {puppy.is_vaccinated && (
+              <span className="rounded-full bg-green-500/80 text-white px-3 py-1 text-xs font-medium backdrop-blur-sm">
+                💉 Vaccinated
+              </span>
+            )}
+            {puppy.location && (
+              <span className="rounded-full bg-white/20 text-white px-3 py-1 text-xs font-medium backdrop-blur-sm">
+                📍 {puppy.location}
+              </span>
+            )}
+          </div>
+
+          {/* Bio */}
+          {puppy.bio && (
+            <p className="text-white/90 text-sm leading-relaxed line-clamp-2">{puppy.bio}</p>
+          )}
+
+          {/* Owner */}
+          <p className="text-white/60 text-xs">Owner: {puppy.owner_name}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+function MatchOverlay({ currentPuppy, matchedPuppy, onClose }) {
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm animate-in fade-in duration-400">
+      <div className="relative flex flex-col items-center gap-6 px-6 text-center animate-in zoom-in-90 slide-in-from-bottom-8 duration-500">
+        {/* Title */}
+        <div className="space-y-1">
+          <p className="text-primary text-sm font-semibold tracking-widest uppercase">It's a Pawfect Match!</p>
+          <h2 className="text-5xl font-extrabold text-white drop-shadow-lg">🐾 Match! 🐾</h2>
+        </div>
+
+        {/* Avatar pair */}
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <img
+              src="https://picsum.photos/seed/current-user-dog/200/200"
+              alt="Your puppy"
+              className="h-28 w-28 rounded-full border-4 border-primary object-cover shadow-xl"
+            />
+          </div>
+          <span className="text-5xl animate-bounce">💕</span>
+          <div className="relative">
+            <img
+              src={`https://picsum.photos/seed/${encodeURIComponent(matchedPuppy.photo_url ?? matchedPuppy.id)}/200/200`}
+              alt={`${matchedPuppy.name}`}
+              className="h-28 w-28 rounded-full border-4 border-primary object-cover shadow-xl"
+            />
+          </div>
+        </div>
+
+        <p className="text-white/80 text-lg">
+          <span className="font-bold text-white">{matchedPuppy.name}</span> wants to be friends!
+        </p>
+
+        {/* Actions */}
+        <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+          <button
+            onClick={onClose}
+            className="flex-1 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground active:scale-95 transition-transform shadow-lg hover:opacity-90"
+          >
+            Send a Woof! 🐶
+          </button>
+          <button
+            onClick={onClose}
+            className="flex-1 rounded-xl border border-border bg-card/60 px-6 py-3 font-semibold text-foreground active:scale-95 transition-transform hover:bg-muted"
+          >
+            Keep Swiping
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HomePage() {
+  const [puppies, setPuppies] = useState<Puppy[]>(DEMO_PUPPIES);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [swipedCards, setSwipedCards] = useState<{ id; dir: "left" | "right" | "up" }[]>([]);
+  const [match, setMatch] = useState<Puppy | null>(null);
+  const [lastAction, setLastAction] = useState<"left" | "right" | "up" | null>(null);
+  const [exitingCard, setExitingCard] = useState<{ id; dir: "left" | "right" | "up" } | null>(null);
+
+  const visiblePuppies = puppies.slice(currentIndex, currentIndex + 3);
+  const hasMore = currentIndex < puppies.length;
+
+  function handleSwipe(dir: "left" | "right" | "up") {
+    const current = puppies[currentIndex];
+    if (!current) return;
+
+    setLastAction(dir);
+    setExitingCard({ id: current.id, dir });
+
+    setTimeout(() => {
+      setExitingCard(null);
+      setSwipedCards((prev) => [...prev, { id: current.id, dir }]);
+      setCurrentIndex((i) => i + 1);
+
+      // Simulate match: 40% chance on like/superlike
+      if ((dir === "right" || dir === "up") && Math.random() < 0.4) {
+        setMatch(current);
+      }
+    }, 350);
+  }
+
+  function handleUndo() {
+    if (currentIndex === 0) return;
+    setCurrentIndex((i) => i - 1);
+    setSwipedCards((prev) => prev.slice(0, -1));
+    setLastAction(null);
+  }
+
+  const actionHint =
+    lastAction === "right"
+      ? "Liked! 💚"
+      : lastAction === "left"
+      ? "Noped 💔"
+      : lastAction === "up"
+      ? "Super Like! ⭐"
+      : null;
+
+  return (
+    <main className="min-h-screen bg-background">
+      <div className="max-w-md mx-auto px-4 py-8 flex flex-col items-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {/* Page header */}
+        <div className="text-center space-y-1 w-full">
+          <h1 className="text-2xl font-bold text-foreground">Find a Playdate 🐾</h1>
+          <p className="text-sm text-muted-foreground">Swipe right to like · left to skip · up to super like</p>
+        </div>
+
+        {/* Action feedback */}
+        {actionHint && (
+          <div
+            key={actionHint}
+            className="text-sm font-semibold text-muted-foreground animate-in fade-in slide-in-from-top-2 duration-300"
+          >
+            {actionHint}
+          </div>
+        )}
+
+        {/* Card deck */}
+        <div className="relative w-full" style={{ height: 520 }}>
+          {hasMore ? (
+            <>
+              {visiblePuppies
+                .slice()
+                .reverse()
+                .map((puppy, reverseIdx) => {
+                  const stackIndex = visiblePuppies.length - 1 - reverseIdx;
+                  const isTop = stackIndex === 0;
+
+                  // Apply exit animation styles
+                  let exitStyle: React.CSSProperties = {};
+                  if (exitingCard && exitingCard.id === puppy.id) {
+                    const dx =
+                      exitingCard.dir === "right"
+                        ? 600
+                        : exitingCard.dir === "left"
+                        ? -600
+                        : 0;
+                    const dy = exitingCard.dir === "up" ? -600 : 0;
+                    const rot =
+                      exitingCard.dir === "right" ? 30 : exitingCard.dir === "left" ? -30 : 0;
+                    exitStyle = {
+                      transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`,
+                      opacity: 0,
+                      transition: "transform 0.35s ease, opacity 0.35s ease",
+                      zIndex: 20,
+                      pointerEvents: "none",
+                    };
+                  }
+
+                  return (
+                    <div
+                      key={puppy.id}
+                      style={exitStyle.transform ? exitStyle : undefined}
+                      className="absolute inset-0"
+                    >
+                      <SwipeCard
+                        puppy={puppy}
+                        isTop={isTop && !exitingCard}
+                        onSwipe={handleSwipe}
+                        stackIndex={stackIndex}
+                      />
+                    </div>
+                  );
+                })}
+            </>
+          ) : (
+            /* Empty state */
+            <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-border bg-card text-center p-8 space-y-4 shadow-sm">
+              <span className="text-6xl">🐾</span>
+              <h3 className="text-xl font-bold text-foreground">You've seen them all!</h3>
+              <p className="text-sm text-muted-foreground">
+                No more puppies for now. Check back later for new friends!
+              </p>
+              <button
+                onClick={() => {
+                  setCurrentIndex(0);
+                  setSwipedCards([]);
+                  setLastAction(null);
+                }}
+                className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground active:scale-95 transition-transform hover:opacity-90 shadow-md"
+              >
+                Start Over 🔄
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Action buttons */}
+        {hasMore && (
+          <div className="flex items-center gap-4">
+            {/* Nope */}
+            <button
+              onClick={() => handleSwipe("left")}
+              disabled={!!exitingCard}
+              className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-red-400/50 bg-card shadow-md text-2xl active:scale-95 transition-all hover:border-red-400 hover:scale-105 disabled:opacity-50"
+              aria-label="Dislike"
+            >
+              ✕
+            </button>
+
+            {/* Undo */}
+            <button
+              onClick={handleUndo}
+              disabled={currentIndex === 0 || !!exitingCard}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card shadow-sm text-lg active:scale-95 transition-all hover:border-primary hover:scale-105 disabled:opacity-30"
+              aria-label="Undo last swipe"
+            >
+              ↩
+            </button>
+
+            {/* Super like */}
+            <button
+              onClick={() => handleSwipe("up")}
+              disabled={!!exitingCard}
+              className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-yellow-400/50 bg-card shadow-md text-xl active:scale-95 transition-all hover:border-yellow-400 hover:scale-105 disabled:opacity-50"
+              aria-label="Super like"
+            >
+              ⭐
+            </button>
+
+            {/* Like */}
+            <button
+              onClick={() => handleSwipe("right")}
+              disabled={!!exitingCard}
+              className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-green-400/50 bg-card shadow-md text-2xl active:scale-95 transition-all hover:border-green-400 hover:scale-105 disabled:opacity-50"
+              aria-label="Like"
+            >
+              🐾
+            </button>
+          </div>
+        )}
+
+        {/* Progress */}
+        {hasMore && (
+          <div className="flex items-center gap-2">
+            {puppies.map((_, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-300",
+                  i < currentIndex
+                    ? "w-3 bg-muted-foreground/40"
+                    : i === currentIndex
+                    ? "w-6 bg-primary"
+                    : "w-3 bg-muted-foreground/20"
+                )}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Stats row */}
+        <div className="flex gap-6 text-center">
+          <div className="space-y-0.5">
+            <p className="text-xl font-bold text-foreground">
+              {swipedCards.filter((s) => s.dir === "right" || s.dir === "up").length}
+            </p>
+            <p className="text-xs text-muted-foreground">Likes</p>
+          </div>
+          <div className="w-px bg-border" />
+          <div className="space-y-0.5">
+            <p className="text-xl font-bold text-foreground">
+              {swipedCards.filter((s) => s.dir === "left").length}
+            </p>
+            <p className="text-xs text-muted-foreground">Skipped</p>
+          </div>
+          <div className="w-px bg-border" />
+          <div className="space-y-0.5">
+            <p className="text-xl font-bold text-foreground">
+              {puppies.length - currentIndex}
+            </p>
+            <p className="text-xs text-muted-foreground">Remaining</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Match overlay */}
+      {match && (
+        <MatchOverlay
+          currentPuppy={DEMO_PUPPIES[0]}
+          matchedPuppy={match}
+          onClose={() => setMatch(null)}
+        />
+      )}
+    </main>
+  );
+}
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(HomePage));
+    </script>
+</body>
+</html>

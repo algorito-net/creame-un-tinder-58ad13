@@ -1,0 +1,87 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: puppies-tinder-postgres
+    environment:
+      POSTGRES_USER: puppies_user
+      POSTGRES_PASSWORD: puppies_password
+      POSTGRES_DB: puppies_tinder
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U puppies_user -d puppies_tinder"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - puppies-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: puppies-tinder-backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://puppies_user:puppies_password@postgres:5432/puppies_tinder
+      ENVIRONMENT: development
+      DEBUG: "True"
+      ALLOWED_ORIGINS: http://localhost:3000,http://localhost
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - puppies-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: puppies-tinder-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/.next
+    command: npm run dev
+    networks:
+      - puppies-network
+
+  traefik:
+    image: traefik:v3.0
+    container_name: puppies-tinder-traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - puppies-network
+
+networks:
+  puppies-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
